@@ -51,7 +51,7 @@ repository`).
    export GNUPGHOME=$(mktemp -d)
    gpg --batch --passphrase '' --quick-gen-key 'LemcheNET apt repository' ed25519 sign 5y
    gpg --armor --export > apt/lemchenet-archive-keyring.asc
-   gpg --armor --export-secret-keys | gh secret set APT_SIGNING_KEY --repo LemcheNET/lemchenet.github.io
+   gpg --armor --export-secret-keys | gh secret set APT_SIGNING_KEY --repo LemcheNET/products.lemche.net
    gpg --fingerprint
    ```
 
@@ -59,6 +59,6 @@ repository`).
    this one. Keep an offline copy of the secret key, then remove `$GNUPGHOME`.
 
 2. Make a fine-grained personal access token with **Contents: read and write** on
-   `LemcheNET/lemchenet.github.io` only, and store it as the organization secret
+   `LemcheNET/products.lemche.net` only, and store it as the organization secret
    `LEMCHENET_APT_DISPATCH_TOKEN`, available to the product repositories. Without it,
    releases still reach apt at the nightly run.
