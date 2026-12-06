@@ -1,8 +1,13 @@
 name: Pages
 
-# Deploys products.lemche.net (site/) together with the LemcheNET apt repository (site/apt), which
-# holds the .deb files of the GitHub releases of the repositories in apt/products.conf. Every run
-# rebuilds the repository in full.
+# Builds products.lemche.net (site/) together with the LemcheNET apt repository (site/apt), which
+# holds the .deb files of the GitHub releases of the repositories in apt/products.conf, and
+# publishes the result to LemcheNET/lemchenet.github.io. Every run rebuilds the repository in full.
+#
+# Why another repository: GitHub serves the project sites of LemcheNET repositories (msol,
+# clauds-kde, mic-indicator, ...) under the custom domain of the organisation site, which must be
+# the repository named lemchenet.github.io. That repository holds only the published output, as
+# one force-pushed commit on main, and serves it with the custom domain products.lemche.net.
 #
 # A product's release workflow starts this with a repository_dispatch (event type apt-release), so
 # a new version reaches apt within minutes. The nightly run catches a dispatch that failed.
@@ -10,6 +15,9 @@ name: Pages
 #
 # Needs the secret APT_SIGNING_KEY: the armored secret key, without a passphrase, of the public
 # key in apt/lemchenet-archive-keyring.asc. See README.md#the-apt-repository.
+#
+# Needs the secret PAGES_DEPLOY_KEY: the private half of an SSH deploy key with write access to
+# LemcheNET/lemchenet.github.io only.
 on:
   push:
     branches: [main]
@@ -94,26 +102,31 @@ jobs:
           msol version
           sudo apt-get purge -y -qq msol lemchenet-archive-keyring >/dev/null
 
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Publish to LemcheNET/lemchenet.github.io
         if: github.event_name != 'pull_request'
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        if: github.event_name != 'pull_request'
-        with:
-          path: site
-
-  # Deploying in a separate job gives the artifact time to register. In one
-  # job, deploy-pages sometimes found no artifact moments after the upload.
-  deploy:
-    name: Deploy site
-    needs: build
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        env:
+          PAGES_DEPLOY_KEY: ${{ secrets.PAGES_DEPLOY_KEY }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$PAGES_DEPLOY_KEY" ]; then
+            echo "::error::The secret PAGES_DEPLOY_KEY is missing, so the site cannot be published."
+            exit 1
+          fi
+          ssh_dir="$RUNNER_TEMP/ssh"
+          mkdir -m 700 "$ssh_dir"
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$PAGES_DEPLOY_KEY" > "$ssh_dir/key"
+          chmod 600 "$ssh_dir/key"
+          # GitHub's SSH host key, as published at https://api.github.com/meta.
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$ssh_dir/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $ssh_dir/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$ssh_dir/known_hosts"
+          # CNAME keeps the custom domain on the published branch; .nojekyll serves the files as they are.
+          echo products.lemche.net > site/CNAME
+          touch site/.nojekyll
+          cd site
+          git init -q -b main
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Publish $GITHUB_REPOSITORY@$SHA"
+          # One commit, force-pushed: the .deb files never pile up in the history.
+          git push -q --force git@github.com:LemcheNET/lemchenet.github.io.git main

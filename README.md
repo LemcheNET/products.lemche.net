@@ -1,13 +1,17 @@
 # products.lemche.net
 
-The Lemche.NET products site, served by GitHub Pages at <https://products.lemche.net>.
+The Lemche.NET products site, served by GitHub Pages at <https://products.lemche.net>
+from the repository [LemcheNET/lemchenet.github.io](https://github.com/LemcheNET/lemchenet.github.io).
 
-- `site/` is the website; it is deployed by `.github/workflows/pages.yml` on every
-  push to `main`.
+- `site/` is the website. `.github/workflows/pages.yml` builds it on every push to
+  `main` and publishes it to `LemcheNET/lemchenet.github.io`, as one force-pushed commit.
+  That repository holds only generated output: don't edit it, change this one.
 - `apt/` builds the LemcheNET apt repository, served at <https://products.lemche.net/apt>
   (see below).
 - Project sites of other Lemche.NET repositories appear under this address too,
-  for example <https://products.lemche.net/msol/>.
+  for example <https://products.lemche.net/msol/>. GitHub serves them under the custom
+  domain of the organisation site, which must be the repository named
+  `lemchenet.github.io`. That is why the site is published there rather than from here.
 - `main` is protected: changes go in through pull requests.
 
 ## The apt repository
@@ -34,7 +38,7 @@ How it is built:
   `lemchenet-archive-keyring` package (its version is in `apt/keyring/VERSION`; raise it
   when the key or the source changes). The workflow then installs the keyring package on
   the runner, runs `apt update` against the new repository and fails on any warning, and
-  deploys it with the site.
+  publishes it with the site.
 - A product's release workflow starts the build with a `repository_dispatch` of type
   `apt-release`, so a release reaches apt within minutes. A nightly run catches a
   dispatch that failed.
