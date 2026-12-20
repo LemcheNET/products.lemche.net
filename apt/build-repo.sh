@@ -95,7 +95,7 @@ Homepage: https://products.lemche.net/
 Description: LemcheNET apt repository and its signing key
  Adds the LemcheNET apt repository (https://products.lemche.net/apt) and the key
  that signs it, so apt installs and updates the LemcheNET products: msol,
- Clauds for KDE Plasma, Microphone Indicator, git-ai and git-dco.
+ Clauds for KDE Plasma, Microphone Indicator, git-ai, git-dco and pumpface.
  .
  Key fingerprint: $key_fpr
 EOF
