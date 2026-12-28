@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img"><title>Lemche.NET</title><defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d5bd9"/><stop offset="1" stop-color="#2a2f8f"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="14" fill="url(#t)"/>
-<path d="M44 25V20a5 5 0 0 0-5-5H19a5 5 0 0 0-5 5v24a5 5 0 0 0 5 5h20a5 5 0 0 0 5-5v-5" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-<path d="M51 32H33" stroke="#ffc247" stroke-width="3" stroke-linecap="round"/>
-<rect x="23" y="26" width="12" height="12" rx="3" fill="#fff"/>
-<circle cx="51" cy="32" r="4.5" fill="#ffc247"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Lemche.NET Ansible Terminal Chevron Icon">
+  <title>Lemche.NET Ansible Icon</title>
+    <rect x="0" y="0" width="512" height="512" rx="77" fill="#2546C7"/>
+    <rect x="52" y="52" width="408" height="408" rx="25" fill="#343131"/>
+    <circle cx="111" cy="111" r="25" fill="#FCFCFC"/>
+    <polygon points="183.5,155 285.5,257.5 183.5,360 154,330.5 226.5,257.5 154,184.5" fill="#5BBDBF"/>
+    <rect x="299" y="301" width="59" height="59" fill="#FFC13B"/>
+</svg>
